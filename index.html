@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Football Rankings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #0f1117;
+      color: #e8eaf0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(0, 150, 255, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 50%, rgba(0, 255, 150, 0.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 100px;
+      padding: 6px 18px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 16px;
+    }
+    .header .badge span { color: #4fc3f7; }
+    .header h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header p {
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    /* Card wrapper */
+    .ranking-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Table styles */
+    .ranking-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+    }
+    .ranking-table thead th {
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.3);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .ranking-table thead th:last-child,
+    .ranking-table tbody td:last-child { text-align: center; }
+    .ranking-table thead th:nth-child(4),
+    .ranking-table thead th:nth-child(5),
+    .ranking-table thead th:nth-child(6),
+    .ranking-table thead th:nth-child(7) { text-align: center; }
+
+    .ranking-table tbody tr {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      cursor: default;
+      animation: rowIn 0.5s ease backwards;
+    }
+    .ranking-table tbody tr:nth-child(1) { animation-delay: 0.05s; }
+    .ranking-table tbody tr:nth-child(2) { animation-delay: 0.15s; }
+    .ranking-table tbody tr:nth-child(3) { animation-delay: 0.25s; }
+    .ranking-table tbody tr:nth-child(4) { animation-delay: 0.35s; }
+
+    .ranking-table tbody tr:hover {
+      transform: scale(1.01);
+    }
+    .ranking-table tbody td {
+      padding: 14px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 0.9rem;
+      font-weight: 500;
+      vertical-align: middle;
+    }
+    .ranking-table tbody td:first-child {
+      border-radius: 12px 0 0 12px;
+      border-left: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .ranking-table tbody td:last-child {
+      border-radius: 0 12px 12px 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    /* Position badge */
+    .pos {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .pos-1 { background: linear-gradient(135deg, #ffd700, #f0a500); color: #1a1a2e; }
+    .pos-2 { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #1a1a2e; }
+    .pos-3 { background: linear-gradient(135deg, #cd7f32, #b0692a); color: #fff; }
+    .pos-4 { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.5); }
+
+    /* Team cell */
+    .team-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .team-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .team-name {
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+    .team-name small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.25);
+      margin-top: 1px;
+    }
+
+    /* Stat cells */
+    .stat-cell { text-align: center; font-weight: 600; }
+    .stat-cell.wins { color: #4caf50; }
+    .stat-cell.draws { color: #ffa726; }
+    .stat-cell.losses { color: #ef5350; }
+
+    /* Points cell */
+    .points-cell { text-align: center; }
+    .points-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      padding: 4px 12px;
+      border-radius: 100px;
+      background: linear-gradient(135deg, rgba(79, 195, 247, 0.2), rgba(79, 195, 247, 0.05));
+      border: 1px solid rgba(79, 195, 247, 0.2);
+      font-weight: 800;
+      font-size: 1rem;
+      color: #4fc3f7;
+    }
+    .pos-1 .points-badge {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.25), rgba(255, 215, 0, 0.05));
+      border-color: rgba(255, 215, 0, 0.3);
+      color: #ffd700;
+    }
+
+    /* animation */
+    @keyframes rowIn {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 10px 28px;
+      border-radius: 100px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.6);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4fc3f7, #0288d1);
+      color: #fff;
+      border: none;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 4px 25px rgba(79, 195, 247, 0.3);
+      transform: translateY(-1px);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .ranking-card { padding: 12px; border-radius: 16px; }
+      .ranking-table thead th,
+      .ranking-table tbody td { padding: 10px 8px; }
+      .ranking-table thead th:nth-child(4),
+      .ranking-table thead th:nth-child(5),
+      .ranking-table thead th:nth-child(6),
+      .ranking-table thead th:nth-child(7) { text-align: center; }
+      .team-logo { width: 30px; height: 30px; font-size: 1rem; }
+      .team-name { font-size: 0.8rem; }
+      .team-name small { font-size: 0.6rem; }
+      .stat-cell { font-size: 0.8rem; }
+      .points-badge { min-width: 36px; padding: 3px 10px; font-size: 0.85rem; }
+      .pos { width: 26px; height: 26px; font-size: 0.7rem; border-radius: 8px; }
+      .header { margin-bottom: 24px; }
+      .header h1 { font-size: 1.6rem; }
+    }
+    @media (max-width: 420px) {
+      .ranking-table thead th { font-size: 0.55rem; padding: 6px 4px; }
+      .ranking-table tbody td { padding: 8px 4px; font-size: 0.7rem; }
+      .team-cell { gap: 6px; }
+      .team-logo { width: 24px; height: 24px; font-size: 0.8rem; }
+      .points-badge { min-width: 30px; padding: 2px 8px; font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">FIFA Ranking &bull; <span>2026</span></div>
+      <h1>Classement</h1>
+      <p>World Football Team Rankings</p>
+    </div>
+
+    <div class="ranking-card">
+      <table class="ranking-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Team</th>
+            <th>MP</th>
+            <th>W</th>
+            <th>D</th>
+            <th>L</th>
+            <th>Pts</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <!-- Rows injected by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="resetBtn">Reset Order</button>
+      <button class="btn btn-primary" id="shuffleBtn">Shuffle</button>
+    </div>
+
+    <div class="footer">
+      Built with &Delta; &mdash; Open Source on GitHub
+    </div>
+  </div>
+
+  <script>
+    const teams = [
+      { name: 'Argentina', flag: '🇦🇷', code: 'ARG', mp: 10, w: 8, d: 1, l: 1 },
+      { name: 'Morocco',   flag: '🇲🇦', code: 'MAR', mp: 10, w: 6, d: 2, l: 2 },
+      { name: 'Spain',     flag: '🇪🇸', code: 'ESP', mp: 10, w: 5, d: 3, l: 2 },
+      { name: 'Brazil',    flag: '🇧🇷', code: 'BRA', mp: 10, w: 5, d: 1, l: 4 },
+    ];
+
+    function compute(team) {
+      return { ...team, pts: team.w * 3 + team.d };
+    }
+
+    function render(ordered) {
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = ordered.map((t, i) => {
+        const pos = i + 1;
+        const posClass = pos <= 3 ? `pos-${pos}` : '';
+        return `
+          <tr>
+            <td><span class="pos ${posClass}">${pos}</span></td>
+            <td>
+              <div class="team-cell">
+                <div class="team-logo">${t.flag}</div>
+                <div class="team-name">${t.name} <small>${t.code}</small></div>
+              </div>
+            </td>
+            <td class="stat-cell">${t.mp}</td>
+            <td class="stat-cell wins">${t.w}</td>
+            <td class="stat-cell draws">${t.d}</td>
+            <td class="stat-cell losses">${t.l}</td>
+            <td class="points-cell"><span class="points-badge">${t.pts}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    let current = teams.map(compute);
+
+    function sortByPoints(arr) {
+      return [...arr].sort((a, b) => b.pts - a.pts);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // initial render
+    current = sortByPoints(current);
+    render(current);
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      current = sortByPoints(teams.map(compute));
+      render(current);
+    });
+
+    document.getElementById('shuffleBtn').addEventListener('click', () => {
+      current = shuffle(current);
+      render(current);
+    });
+  </script>
+</body>
+</html>
